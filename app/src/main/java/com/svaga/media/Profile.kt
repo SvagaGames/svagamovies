@@ -91,6 +91,7 @@ fun ProfileScreen(vm: Vm) {
     var goalDialog by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.refreshGoal() }
     val lib = vm.library
+    val g = vm.goal
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             H1(tr("Профиль", "Profile"), Modifier.weight(1f))
@@ -110,7 +111,6 @@ fun ProfileScreen(vm: Vm) {
             STATUS_ORDER.take(3).forEach { st -> StatusTile(st, lib.count { it.status == st }, Modifier.weight(1f)) { vm.select(Tab.LIBRARY) } }
         }
         Spacer(Modifier.height(12.dp))
-        val g = vm.goal
         if (g?.target != null) GoalCard(vm, g, Modifier.padding(horizontal = 16.dp).let { it })
         SvButton(if (g?.target == null) tr("Поставить цель на ${LocalDate.now().year}", "Set a goal for ${LocalDate.now().year}") else tr("Изменить цель", "Change the goal"),
             { goalDialog = true }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), kind = BtnKind.Secondary, icon = Icons.Filled.Flag)

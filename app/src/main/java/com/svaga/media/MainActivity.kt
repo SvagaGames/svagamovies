@@ -129,9 +129,9 @@ fun AuthScreen(vm: Vm) {
         val d = r.data
         val a = d?.getStringExtra("accessToken")
         val f = d?.getStringExtra("refreshToken")
-        if (r.resultCode == ComponentActivity.RESULT_OK && !a.isNullOrBlank() && !f.isNullOrBlank()) {
+        if (r.resultCode == android.app.Activity.RESULT_OK && !a.isNullOrBlank() && !f.isNullOrBlank()) {
             vm.adopt(a, f, d.getStringExtra("userId"), d.getStringExtra("email"), d.getStringExtra("displayName"))
-        } else if (r.resultCode != ComponentActivity.RESULT_CANCELED) {
+        } else if (r.resultCode != android.app.Activity.RESULT_CANCELED) {
             error = tr("Svaga Archive не смог передать вход", "Svaga Archive couldn't hand over the sign-in")
         }
     }
