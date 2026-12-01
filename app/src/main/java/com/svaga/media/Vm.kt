@@ -91,17 +91,16 @@ class Vm(app: Application) : AndroidViewModel(app) {
     }
 
     fun loadAll() {
-        io {
-            me = bg { api.me() }
-        }
         refreshLibrary()
         loadHome()
         refreshShelves()
         refreshGoal()
         io {
+            val m = bg { api.me() }
+            me = m
             val (f, _, _) = bg { api.friends() }
             friendsCount = f.size
-            myReviews = me?.let { m -> bg { api.user(m.id) }.reviews.size } ?: 0
+            myReviews = bg { api.user(m.id) }.reviews.size
         }
     }
 
