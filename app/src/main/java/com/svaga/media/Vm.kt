@@ -48,6 +48,8 @@ class Vm(app: Application) : AndroidViewModel(app) {
         private set
     var homeError by mutableStateOf(false)
         private set
+    var homeLoaded by mutableStateOf(false)
+        private set
     var shelves by mutableStateOf<List<Shelf>>(emptyList())
         private set
     var goal by mutableStateOf<Goal?>(null)
@@ -114,6 +116,7 @@ class Vm(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 homeError = true
             }
+            homeLoaded = true
             if (!Config.BOOKS) runCatching {
                 val (p, u) = bg { api.calendar() }
                 premieres = p

@@ -61,7 +61,12 @@ fun HomeScreen(vm: Vm) {
             }
         }
         if (vm.homeError && vm.sections.isEmpty()) ErrorState(tr("Не удалось загрузить подборки", "Couldn't load the picks"), { vm.loadHome() })
-        if (vm.sections.isEmpty() && !vm.homeError && vm.catalogReady) LoadingBox(Modifier.fillMaxWidth().height(200.dp))
+        if (vm.sections.isEmpty() && !vm.homeError && vm.catalogReady) {
+            if (!vm.homeLoaded) LoadingBox(Modifier.fillMaxWidth().height(200.dp))
+            else EmptyState(tr("Подборки сейчас недоступны", "Picks are unavailable right now"),
+                hint = tr("Каталог не ответил. Поиск и твой список работают — попробуй обновить позже.", "The catalogue didn't answer. Search and your list still work: try refreshing later."),
+                action = tr("К поиску", "Go to search"), onAction = { vm.select(Tab.SEARCH) })
+        }
         vm.sections.forEach { s -> PosterRow(s.title, s.items, vm) }
         val backlog = vm.library.filter { it.status == "backlog" }.shuffled(java.util.Random(java.time.LocalDate.now().toEpochDay())).take(1)
         backlog.firstOrNull()?.let { e ->
