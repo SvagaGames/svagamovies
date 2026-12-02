@@ -30,7 +30,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 3
-        versionName = "1.0.1"
+        versionName = "1.0"
     }
 
     // one code base, a build per store: only "github" downloads its own updates (stores update apps themselves);
