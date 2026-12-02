@@ -147,6 +147,16 @@ class Vm(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Marks episodes of a series; keeps the library entry in step. */
+    fun episodes(id: String, body: JSONObject, done: (EpisodeResult) -> Unit = {}) {
+        io {
+            val r = bg { api.markEpisodes(id, body) }
+            r.entry?.let { e -> library = listOf(e) + library.filter { it.itemId != id } }
+            refreshGoal()
+            done(r)
+        }
+    }
+
     fun setStatus(id: String, status: String?, done: (Entry?) -> Unit = {}) =
         save(id, JSONObject().put("status", status ?: JSONObject.NULL), done)
 

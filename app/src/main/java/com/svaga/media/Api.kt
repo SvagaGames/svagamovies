@@ -61,6 +61,10 @@ data class Person(val id: String, val name: String, val avatarVersion: Int, val 
 data class Leader(val id: String, val name: String, val avatarVersion: Int, val count: Int, val size: Int)
 data class Premiere(val id: String, val title: String, val cover: String?, val date: String, val kind: String, val season: Int, val episode: Int)
 data class UserPage(val id: String, val name: String, val avatarVersion: Int, val hidden: Boolean, val items: List<Entry>, val reviews: List<Review>)
+data class SeasonInfo(val season: Int, val name: String, val episodes: Int, val watched: Int, val airDate: String?)
+data class Episode(val season: Int, val episode: Int, val name: String?, val airDate: String?, val runtime: Int?, val overview: String?, val watched: Boolean)
+data class Seasons(val seasons: List<SeasonInfo>, val next: Episode?)
+data class EpisodeResult(val entry: Entry?, val next: Episode?, val count: Int)
 data class Me(val id: String, val email: String, val name: String, val avatarVersion: Int, val creator: Boolean)
 
 private fun JSONObject.str(k: String): String? = if (isNull(k)) null else optString(k).takeIf { it.isNotBlank() && it != "null" }
@@ -69,6 +73,8 @@ private fun JSONObject.dblOrNull(k: String): Double? = if (!has(k) || isNull(k))
 private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else (0 until length()).mapNotNull { optString(it).takeIf { s -> s.isNotBlank() } }
 private fun <T> JSONArray?.objs(f: (JSONObject) -> T): List<T> = if (this == null) emptyList() else (0 until length()).map { f(getJSONObject(it)) }
 private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
+
+private fun episode(o: JSONObject) = Episode(o.optInt("season"), o.optInt("episode"), o.str("name"), o.str("airDate"), o.intOrNull("runtime"), o.str("overview"), o.optBoolean("watched"))
 
 private fun card(o: JSONObject) = Card(
     o.getString("id"), o.optString("type", "movie"), o.optString("title"), o.str("original"), o.intOrNull("year"), o.str("date"),
@@ -207,6 +213,20 @@ class Api(ctx: Context) {
         size?.let { b.put("size", it) }
         description?.let { b.put("description", it) }
         return card(call("POST", "/v1/$k/custom", b).getJSONObject("item"))
+    }
+
+    // ------------------------------------------------------------ episodes (series)
+
+    fun seasons(id: String): Seasons {
+        val o = call("GET", "/v1/movies/items/${enc(id)}/seasons")
+        return Seasons(o.optJSONArray("seasons").objs { SeasonInfo(it.optInt("season"), it.optString("name"), it.optInt("episodes"), it.optInt("watched"), it.str("airDate")) },
+            o.optJSONObject("next")?.let(::episode))
+    }
+    fun season(id: String, n: Int): List<Episode> = call("GET", "/v1/movies/items/${enc(id)}/season/$n").optJSONArray("episodes").objs(::episode)
+    /** [body]: {season, episodes, watched} | {season, all, watched} | {upTo:{season,episode}} | {next:true} */
+    fun markEpisodes(id: String, body: JSONObject): EpisodeResult {
+        val o = call("PUT", "/v1/movies/items/${enc(id)}/episodes", body)
+        return EpisodeResult(o.optJSONObject("entry")?.let(::entry), o.optJSONObject("next")?.let(::episode), o.optInt("count"))
     }
 
     // ------------------------------------------------------------ library

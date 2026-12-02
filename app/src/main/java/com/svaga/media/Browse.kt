@@ -90,6 +90,7 @@ private fun ContinueTile(e: Entry, vm: Vm) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Caption("${e.progress}/$total", Modifier.weight(1f), maxLines = 1)
                 Text("+1", color = Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable {
+                    if (e.itemId.startsWith("tv:")) { vm.watchNext(e.itemId); return@clickable }
                     val n = (e.progress + (if (Config.BOOKS) 10 else 1)).coerceAtMost(total)
                     val f = JSONObject().put("progress", n)
                     if (n >= total) f.put("status", "completed")

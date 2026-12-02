@@ -115,7 +115,7 @@ private fun ItemBody(vm: Vm, p: ItemPage, refresh: () -> Unit) {
                 }
             }
             // progress for series and books
-            if (mine?.status == "playing" && total != null && total > 0 && (Config.BOOKS || it.type == "series")) {
+            if (mine?.status == "playing" && total != null && total > 0 && (Config.BOOKS || (it.type == "series" && it.custom))) {
                 Spacer(Modifier.height(10.dp))
                 SvCard(Modifier.fillMaxWidth(), padding = 12.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -150,6 +150,11 @@ private fun ItemBody(vm: Vm, p: ItemPage, refresh: () -> Unit) {
                 Spacer(Modifier.height(8.dp))
                 SvCard(Modifier.fillMaxWidth(), padding = 12.dp) { Body("📝 $n", size = 14.sp) }
             }
+        }
+        // episodes of a series: tick each one
+        if (!Config.BOOKS && it.type == "series" && it.id.startsWith("tv:")) {
+            Spacer(Modifier.height(14.dp))
+            EpisodesSection(vm, it.id) { }
         }
         // next episode
         it.nextEpisode?.let { ne ->
